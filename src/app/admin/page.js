@@ -7,8 +7,16 @@ export default function AdminDashboard() {
   const router = useRouter();
   
   const [courses, setCourses] = useState([]);
-  const [newCourse, setNewCourse] = useState({ title: "", description: "", price: "", thumbnail_url: "" });
+  const [newCourse, setNewCourse] = useState({ 
+    title: "", 
+    description: "", 
+    price: "", 
+    old_price: "" 
+  });
   
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [lessons, setLessons] = useState([]);
   const [newLesson, setNewLesson] = useState({ title: "", youtube_url: "", order_number: 1, is_free: false });
@@ -82,27 +90,64 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
   const handleAddCourse = async (e) => {
     e.preventDefault();
     if (!newCourse.title) return;
     setLoading(true);
 
-    const { error } = await supabase.from("courses").insert([
-      {
-        title: newCourse.title,
-        description: newCourse.description,
-        price: newCourse.price ? parseFloat(newCourse.price) : 0,
-        thumbnail_url: newCourse.thumbnail_url || null,
-        is_active: true,
-      },
-    ]);
+    try {
+      let imageUrl = "";
 
-    setLoading(false);
-    if (!error) {
+      // رفع صورة الكورس إلى Supabase Storage (تأكد من إنشاء Bucket باسم "courses")
+      if (imageFile) {
+        const fileExt = imageFile.name.split(".").pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+        const filePath = `course-covers/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("courses")
+          .upload(filePath, imageFile);
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage
+          .from("courses")
+          .getPublicUrl(filePath);
+
+        imageUrl = urlData.publicUrl;
+      }
+
+      const { error } = await supabase.from("courses").insert([
+        {
+          title: newCourse.title,
+          description: newCourse.description,
+          price: newCourse.price ? parseFloat(newCourse.price) : 0,
+          old_price: newCourse.old_price ? parseFloat(newCourse.old_price) : null,
+          image_url: imageUrl || null,
+          is_active: true,
+        },
+      ]);
+
+      if (error) throw error;
+
       alert("تم إضافة الكورس بنجاح!");
-      setNewCourse({ title: "", description: "", price: "", thumbnail_url: "" });
+      setNewCourse({ title: "", description: "", price: "", old_price: "" });
+      setImageFile(null);
+      setImagePreview("");
       fetchCourses();
       setActiveTab("courses");
+    } catch (err) {
+      alert("حدث خطأ أثناء إضافة الكورس: " + err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -187,7 +232,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex">
+    <div className="min-h-screen bg-gray-950 text-white flex" dir="rtl">
       
       {/* القائمة الجانبية */}
       <aside className="w-64 bg-gray-900 border-r border-gray-800 p-6 hidden md:block">
@@ -212,11 +257,31 @@ export default function AdminDashboard() {
         {activeTab === "courses" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {courses.map((course) => (
-              <div key={course.id} className="bg-gray-900 border border-gray-800 p-5 rounded-xl flex justify-between items-center">
-                <div>
-                  <h3 className="font-bold text-lg">{course.title}</h3>
-                  <p className="text-sm text-gray-400">السعر: {course.price == 0 ? "مجاني" : `${course.price} ج.م`}</p>
+              <div key={course.id} className="bg-gray-900 border border-gray-800 p-5 rounded-xl flex items-center justify-between gap-4">
+                
+                {/* عرض صورة الكورس أو بديل افتراضي */}
+                <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-800 flex items-center justify-center shrink-0">
+                  {course.image_url ? (
+                    <img src={course.image_url} alt={course.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-2xl">💻</span>
+                  )}
                 </div>
+
+                <div className="flex-1">
+                  <h3 className="font-bold text-lg">{course.title}</h3>
+                  <div className="flex items-center gap-3 mt-1">
+                    <span className="text-sm font-bold text-indigo-400">
+                      {course.price == 0 ? "مجاني" : `${course.price} ج.م`}
+                    </span>
+                    {course.old_price && course.old_price > course.price && (
+                      <span className="text-xs text-gray-400 line-through">
+                        {course.old_price} ج.م
+                      </span>
+                    )}
+                  </div>
+                </div>
+
                 <button onClick={() => handleDeleteCourse(course.id)} className="bg-red-600/20 text-red-400 px-3 py-1.5 rounded-lg text-sm hover:bg-red-600 hover:text-white transition">حذف</button>
               </div>
             ))}
@@ -228,10 +293,46 @@ export default function AdminDashboard() {
           <div className="max-w-xl bg-gray-900 border border-gray-800 p-6 rounded-xl">
             <h2 className="text-xl font-semibold mb-6">إضافة كورس جديد</h2>
             <form onSubmit={handleAddCourse} className="space-y-4">
-              <input type="text" placeholder="عنوان الكورس" value={newCourse.title} onChange={(e) => setNewCourse({...newCourse, title: e.target.value})} className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white" required />
-              <textarea placeholder="الوصف" value={newCourse.description} onChange={(e) => setNewCourse({...newCourse, description: e.target.value})} className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white h-24" />
-              <input type="number" step="0.01" placeholder="السعر" value={newCourse.price} onChange={(e) => setNewCourse({...newCourse, price: e.target.value})} className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white" />
-              <button type="submit" disabled={loading} className="w-full bg-indigo-600 font-bold py-3 rounded-lg">حفظ الكورس</button>
+              
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400 font-bold">عنوان الكورس</label>
+                <input type="text" placeholder="عنوان الكورس" value={newCourse.title} onChange={(e) => setNewCourse({...newCourse, title: e.target.value})} className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white" required />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400 font-bold">الوصف</label>
+                <textarea placeholder="الوصف" value={newCourse.description} onChange={(e) => setNewCourse({...newCourse, description: e.target.value})} className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white h-24" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs text-gray-400 font-bold">السعر الحالي (بعد التخفيض)</label>
+                  <input type="number" step="0.01" placeholder="مثال: 200" value={newCourse.price} onChange={(e) => setNewCourse({...newCourse, price: e.target.value})} className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white" />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs text-gray-400 font-bold">السعر القديم (قبل التخفيض للشطب)</label>
+                  <input type="number" step="0.01" placeholder="مثال: 500" value={newCourse.old_price} onChange={(e) => setNewCourse({...newCourse, old_price: e.target.value})} className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white" />
+                </div>
+              </div>
+
+              {/* رفع صورة الغلاف */}
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400 font-bold">صورة غلاف الكورس</label>
+                <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-800 rounded-xl p-4 bg-gray-950 relative cursor-pointer hover:border-indigo-500 transition">
+                  {imagePreview ? (
+                    <img src={imagePreview} alt="Preview" className="w-full h-36 object-cover rounded-lg mb-2" />
+                  ) : (
+                    <div className="text-3xl mb-1">📷</div>
+                  )}
+                  <span className="text-xs text-gray-400 font-bold">انقر لاختيار صورة الكورس</span>
+                  <input type="file" accept="image/*" onChange={handleImageChange} className="absolute inset-0 opacity-0 cursor-pointer" />
+                </div>
+              </div>
+
+              <button type="submit" disabled={loading} className="w-full bg-indigo-600 hover:bg-indigo-700 font-bold py-3 rounded-lg transition disabled:opacity-50">
+                {loading ? "جاري الحفظ..." : "حفظ الكورس 🚀"}
+              </button>
             </form>
           </div>
         )}

@@ -216,7 +216,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center font-medium">
+      <div className="min-h-screen bg-[#FFEFE3] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex items-center justify-center font-bold text-xl" dir="rtl">
         جاري تحميل ملف المستخدم والإنجازات...
       </div>
     );
@@ -229,25 +229,28 @@ export default function ProfilePage() {
   const levelProgressPercentage = (xpInCurrentLevel / 100) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-4 md:p-10">
+    <div className="min-h-screen bg-[#FFEFE3] dark:bg-slate-950 text-slate-800 dark:text-slate-100 p-4 md:p-10 font-sans" dir="rtl">
       <div className="max-w-5xl mx-auto space-y-8">
         
         {/* شريط التنقل العلوي */}
-        <div className="flex justify-between items-center bg-gray-900 border border-gray-800 p-4 rounded-2xl">
-          <Link href="/" className="text-indigo-400 font-bold hover:underline flex items-center gap-1 text-sm">
-            <span>←</span> العودة للرئيسية
+        <div className="flex justify-between items-center bg-white dark:bg-slate-900 border border-[#F3D8C6] dark:border-slate-800 p-4 rounded-2xl shadow-sm">
+          <Link href="/" className="text-[#FF84BA] font-extrabold hover:scale-105 transition flex items-center gap-2 text-sm">
+            <span className="text-xl">→</span> العودة للرئيسية
           </Link>
-          <h1 className="text-lg font-bold">الحساب الشخصي والتطور</h1>
-          <span className="text-xs text-gray-400">{user?.email}</span>
+          <h1 className="text-lg font-extrabold text-slate-800 dark:text-slate-100">الحساب الشخصي والتطور</h1>
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 hidden sm:inline-block">{user?.email}</span>
         </div>
 
         {/* كارت البروفايل وإحصائيات التلعيب (XP + Streak) */}
-        <div className="bg-gray-900 border border-gray-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-8">
+        <div className="bg-white dark:bg-slate-900 border border-[#F3D8C6] dark:border-slate-800 rounded-3xl p-6 md:p-8 shadow-sm space-y-8 relative overflow-hidden">
+          
+          {/* تأثير لوني جمالي في الخلفية */}
+          <div className="absolute top-0 left-0 w-32 h-32 bg-[#FFDF82] rounded-full blur-3xl opacity-20 -z-10"></div>
           
           <div className="flex flex-col md:flex-row items-center gap-6 text-center md:text-right">
             {/* الصورة الشخصية وزر الرفع */}
-            <div className="relative group">
-              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-indigo-600/40 bg-gray-950 flex items-center justify-center text-3xl font-bold shadow-xl">
+            <div className="relative group shrink-0">
+              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-[#FFEFE3] dark:border-slate-800 shadow-md bg-white dark:bg-slate-800 flex items-center justify-center text-4xl text-[#FF84BA] font-extrabold">
                 {profile.avatar_url ? (
                   <img
                     src={profile.avatar_url}
@@ -260,7 +263,7 @@ export default function ProfilePage() {
               </div>
 
               {/* زر إخفاء/تغيير الصورة */}
-              <label className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer text-xs font-bold text-white">
+              <label className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer text-xs font-bold text-white">
                 {uploading ? "جاري الرفع..." : "تغيير الصورة 📷"}
                 <input
                   type="file"
@@ -275,24 +278,24 @@ export default function ProfilePage() {
             {/* تفاصيل الاسم والمستوى */}
             <div className="flex-1 space-y-2">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                <h2 className="text-2xl font-bold">{profile.full_name}</h2>
-                <span className="bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 text-xs px-3 py-1 rounded-full font-bold">
+                <h2 className="text-2xl font-extrabold text-slate-800 dark:text-slate-100">{profile.full_name}</h2>
+                <span className="bg-[#FFDF82]/30 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-[#FFDF82] dark:border-amber-700 text-xs px-3 py-1 rounded-full font-bold shadow-sm">
                   المستوى {userLevel} 🎮
                 </span>
               </div>
-              <p className="text-xs text-gray-400">
-                طالب مستمر في تطوير مهاراته • {currentXP} XP إجمالي النقاط
+              <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
+                طالب مستمر في تطوير مهاراته • <span className="font-bold text-[#FF84BA]">{currentXP} XP</span> إجمالي النقاط
               </p>
             </div>
 
             {/* شارة الـ Streak 🔥 */}
-            <div className="bg-gray-950 border border-amber-500/30 p-4 rounded-2xl flex items-center gap-3 shadow-lg">
+            <div className="bg-[#FFEFE3]/50 dark:bg-slate-800/50 border border-[#F3D8C6] dark:border-slate-700 p-4 rounded-2xl flex items-center gap-3 shadow-sm shrink-0">
               <div className="text-4xl animate-bounce">🔥</div>
               <div className="text-right">
-                <div className="text-xl font-bold text-amber-400">
+                <div className="text-xl font-extrabold text-amber-600 dark:text-amber-400">
                   {profile.streak_count} أيام متتالية
                 </div>
-                <div className="text-[11px] text-gray-400">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-1">
                   استمر في التعلم يومياً للحفاظ على الـ Streak!
                 </div>
               </div>
@@ -300,35 +303,35 @@ export default function ProfilePage() {
           </div>
 
           {/* شريط تقدم المستوى (Gaming XP Bar) */}
-          <div className="bg-gray-950 p-5 rounded-2xl border border-gray-800 space-y-2">
+          <div className="bg-[#FFEFE3]/30 dark:bg-slate-800/40 p-5 rounded-2xl border border-[#F3D8C6] dark:border-slate-700 space-y-3 shadow-sm">
             <div className="flex justify-between items-center text-xs font-bold">
-              <span className="text-indigo-400 flex items-center gap-1">
-                <span>⚡</span> شريط تقدم المستوى {userLevel}
+              <span className="text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                <span className="text-lg">⚡</span> شريط تقدم المستوى {userLevel}
               </span>
-              <span className="text-gray-400">
-                {xpInCurrentLevel} / 100 XP للمستوى التالي
+              <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-blue-600 dark:text-blue-400">{xpInCurrentLevel}</span> / 100 XP للمستوى التالي
               </span>
             </div>
 
             {/* الشريط */}
-            <div className="w-full bg-gray-800 h-4 rounded-full overflow-hidden border border-gray-700/80 p-0.5">
+            <div className="w-full bg-[#FFEFE3] dark:bg-slate-800 h-4 rounded-full overflow-hidden border border-[#F3D8C6] dark:border-slate-700 p-0.5 shadow-inner">
               <div
-                className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-full rounded-full transition-all duration-500"
+                className="bg-[#99C2FF] h-full rounded-full transition-all duration-500"
                 style={{ width: `${levelProgressPercentage}%` }}
               ></div>
             </div>
 
-            <p className="text-[11px] text-gray-500 text-left dir-ltr">
-              💡 تحصل على <strong>+50 XP</strong> لكل فيديو تعليمي تقوم بـ إكماله!
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 text-left font-medium">
+              💡 تحصل على <strong className="text-[#FF84BA]">+50 XP</strong> لكل درس تعليمي تقوم بـ إكماله!
             </p>
           </div>
 
         </div>
 
         {/* قسم كورساتي وااشتراكاتي */}
-        <div className="space-y-4">
-          <h3 className="text-xl font-bold flex items-center gap-2">
-            <span>📚</span> كورساتي وااشتراكاتي ({enrolledCourses.length})
+        <div className="space-y-5">
+          <h3 className="text-xl font-extrabold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+            <span className="text-2xl">📚</span> كورساتي واشتراكاتي ({enrolledCourses.length})
           </h3>
 
           {enrolledCourses.length > 0 ? (
@@ -336,35 +339,35 @@ export default function ProfilePage() {
               {enrolledCourses.map((course) => (
                 <div
                   key={course.id}
-                  className="bg-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-gray-700 transition shadow-xl"
+                  className="bg-white dark:bg-slate-900 border border-[#F3D8C6] dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-5 hover:border-[#FFDF82] dark:hover:border-amber-700 transition shadow-sm hover:shadow-md"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div className="flex justify-between items-start gap-2">
-                      <h4 className="font-bold text-lg text-gray-200">{course.title}</h4>
-                      <span className="bg-green-500/10 text-green-400 border border-green-500/20 text-xs px-2.5 py-1 rounded-full font-bold shrink-0">
+                      <h4 className="font-extrabold text-lg text-slate-800 dark:text-slate-100">{course.title}</h4>
+                      <span className="bg-[#99C2FF]/20 text-blue-700 dark:text-blue-300 border border-[#99C2FF] dark:border-blue-800 text-xs px-3 py-1 rounded-full font-bold shrink-0">
                         مشترك ✓
                       </span>
                     </div>
-                    <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed font-medium">
                       {course.description || "لا يوجد وصف مختصر لهذا الكورس."}
                     </p>
                   </div>
 
                   {/* نسبة الإنجاز والدروس المكتملة */}
-                  <div className="space-y-2 bg-gray-950 p-3 rounded-xl border border-gray-800/80">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-gray-400">التقدم في الكورس</span>
-                      <span className="font-bold text-indigo-400">{course.percentage}%</span>
+                  <div className="space-y-2 bg-[#FFEFE3]/50 dark:bg-slate-800/50 p-4 rounded-xl border border-[#F3D8C6] dark:border-slate-700">
+                    <div className="flex justify-between items-center text-xs font-bold">
+                      <span className="text-slate-600 dark:text-slate-300">التقدم في الكورس</span>
+                      <span className="text-blue-700 dark:text-blue-300">{course.percentage}%</span>
                     </div>
 
-                    <div className="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-[#FFEFE3] dark:bg-slate-800 h-2.5 rounded-full overflow-hidden border border-[#F3D8C6] dark:border-slate-700">
                       <div
-                        className="bg-indigo-500 h-full transition-all duration-300"
+                        className="bg-[#99C2FF] h-full transition-all duration-300"
                         style={{ width: `${course.percentage}%` }}
                       ></div>
                     </div>
 
-                    <div className="text-[11px] text-gray-500 text-right">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 text-left font-medium">
                       أكملت {course.completedInThisCourse} من أصل {course.totalLessons} دروس
                     </div>
                   </div>
@@ -372,7 +375,7 @@ export default function ProfilePage() {
                   {/* زر المتابعة */}
                   <Link
                     href={`/watch/${course.id}`}
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs text-center transition block shadow-lg shadow-indigo-600/20"
+                    className="w-full bg-[#FF84BA] hover:bg-[#ff6fa8] text-white font-bold py-3 rounded-xl text-xs text-center transition block shadow-sm hover:-translate-y-1"
                   >
                     متابعة التعلم ↗
                   </Link>
@@ -380,12 +383,12 @@ export default function ProfilePage() {
               ))}
             </div>
           ) : (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-10 text-center space-y-4">
-              <div className="text-4xl">🎓</div>
-              <p className="text-gray-400 text-sm">أنت غير مشترك في أي كورس حالياً.</p>
+            <div className="bg-white dark:bg-slate-900 border border-[#F3D8C6] dark:border-slate-800 rounded-2xl p-10 text-center space-y-4 shadow-sm">
+              <div className="text-5xl">🎓</div>
+              <p className="text-slate-500 dark:text-slate-400 font-medium">أنت غير مشترك في أي كورس حالياً.</p>
               <Link
                 href="/"
-                className="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition"
+                className="inline-block bg-[#FF84BA] hover:bg-[#ff6fa8] text-white font-bold px-8 py-3 rounded-xl text-sm transition shadow-sm hover:-translate-y-1"
               >
                 تصفح الكورسات المتاحة
               </Link>

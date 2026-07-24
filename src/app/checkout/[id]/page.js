@@ -15,6 +15,7 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
 
   // بيانات التحويل
+  const [fullName, setFullName] = useState("");
   const [senderPhone, setSenderPhone] = useState("");
   const [transactionRef, setTransactionRef] = useState("");
 
@@ -33,6 +34,14 @@ export default function CheckoutPage() {
     }
     setUser(session.user);
 
+    // ملء الاسم الثلاثي ورقم الهاتف تلقائياً من الميتاداتا لو موجودين
+    if (session.user.user_metadata?.full_name) {
+      setFullName(session.user.user_metadata.full_name);
+    }
+    if (session.user.user_metadata?.phone_number) {
+      setSenderPhone(session.user.user_metadata.phone_number);
+    }
+
     // 2. جلب بيانات الكورس
     const { data: courseData, error } = await supabase
       .from("courses")
@@ -44,10 +53,6 @@ export default function CheckoutPage() {
       console.error("خطأ في جلب الكورس:", error.message);
     } else {
       setCourse(courseData);
-      // ملء رقم الهاتف تلقائياً من الميتاداتا لو موجود
-      if (session.user.user_metadata?.phone_number) {
-        setSenderPhone(session.user.user_metadata.phone_number);
-      }
     }
 
     setLoading(false);
@@ -55,6 +60,7 @@ export default function CheckoutPage() {
 
   const handleSubmitPayment = async (e) => {
     e.preventDefault();
+    if (!fullName) return alert("يرجى إدخال الاسم الثلاثي");
     if (!senderPhone) return alert("يرجى إدخال رقم الهاتف المحول منه");
 
     setSubmitting(true);
@@ -65,6 +71,7 @@ export default function CheckoutPage() {
         user_id: user.id,
         course_id: course.id,
         amount: course.price,
+        sender_name: fullName,
         sender_number: senderPhone,
         transaction_ref: transactionRef || "تحويل محفظة",
         status: "pending",
@@ -110,6 +117,20 @@ export default function CheckoutPage() {
 
         {/* فورم التأكيد */}
         <form onSubmit={handleSubmitPayment} className="space-y-4">
+          
+          {/* خانة الاسم الثلاثي الإجبارية */}
+          <div>
+            <label className="block text-sm text-gray-300 mb-1 font-medium">الاسم الثلاثي (إجباري)</label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="أدخل اسمك الثلاثي تماماً"
+              className="w-full bg-gray-950 border border-gray-800 rounded-xl p-3.5 text-white focus:outline-none focus:border-indigo-500"
+              required
+            />
+          </div>
+
           <div>
             <label className="block text-sm text-gray-300 mb-1 font-medium">رقم الهاتف المحول منه</label>
             <input
